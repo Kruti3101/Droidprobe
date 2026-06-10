@@ -1,0 +1,97 @@
+======================================================================
+  DroidProbe — Android Security Assessment Report
+  Generated  : 2026-06-10 07:03:05 UTC
+  Package    : com.example.financialapp v3.2.1
+  Target SDK : 33 | Min SDK: 21
+  Findings   : 11 total | Critical: 2 | High: 4
+  Avg CVSS   : 7.0 | VRP Eligibility: LIKELY
+======================================================================
+
+EXPLOIT CHAIN ANALYSIS
+----------------------------------------
+  WebView RCE (DRP-004) + Exported Activity (DRP-001) → unauthenticated RCE via crafted Intent
+
+  CVE Potential: DRP-004 and DRP-003 have standalone CVE potential
+  Conference angle: Chaining Android WebView RCE + Intent Hijacking for Zero-Click Account Takeover
+
+FINDINGS
+----------------------------------------
+
+  [CRITICAL] CVSS 9.3 | DRP-004 — WebView addJavascriptInterface — RCE Risk
+  Category : webview_attack  |  CWE: CWE-749
+  Issue    : WebView exposes Java object to JavaScript enabling RCE on API < 17
+  Evidence : webView.addJavascriptInterface(new JsInterface(this), "Android");
+  Fix      : Remove addJavascriptInterface or restrict to API 17+ with @JavascriptInterface
+
+  [CRITICAL] CVSS 9.1 | DRP-003 — Hardcoded Cryptographic Key in Source
+  Category : crypto_weak  |  CWE: CWE-321
+  Issue    : AES/RSA key hardcoded in application source or resources
+  Evidence : String SECRET_KEY = "AES256keyHardcoded1234567890abcd";
+  Fix      : Use Android Keystore System for key storage
+
+  [HIGH    ] CVSS 8.1 | DRP-007 — Content Provider SQL Injection
+  Category : ipc_attack  |  CWE: CWE-89
+  Issue    : Content Provider query method vulnerable to SQL injection via URI
+  Evidence : db.rawQuery("SELECT * FROM users WHERE id=" + uri.getLastPathSegment(), null)
+  Fix      : Use parameterized queries and validate URI inputs
+
+  [HIGH    ] CVSS 7.5 | DRP-001 — Exposed Activity without permission check
+  Category : exported_components  |  CWE: CWE-284
+  Issue    : Activity is exported and accessible to any app without permission
+  Evidence : <activity android:name=".AdminActivity" android:exported="true">
+  Fix      : Add android:permission attribute or set exported=false
+
+  [HIGH    ] CVSS 7.2 | DRP-002 — Implicit Broadcast Receiver — Intent Hijacking
+  Category : intent_injection  |  CWE: CWE-926
+  Issue    : Broadcast receiver uses implicit intents, susceptible to hijacking
+  Evidence : <receiver android:name=".PaymentReceiver" android:exported="true">
+  Fix      : Use explicit intents or restrict with android:permission
+
+  [HIGH    ] CVSS 7.0 | DRP-P02 — SMS Read Permission — Sensitive Data Access
+  Category : permissions  |  CWE: N/A
+  Issue    : READ_SMS grants access to OTP and banking messages
+  Evidence : android.permission.READ_SMS
+  Fix      : Remove READ_SMS unless core feature; document business justification
+
+  [MEDIUM  ] CVSS 6.5 | DRP-006 — Cleartext HTTP Traffic — Network Security Bypass
+  Category : network_security  |  CWE: CWE-319
+  Issue    : Application allows cleartext HTTP traffic to arbitrary domains
+  Evidence : android:usesCleartextTraffic="true"
+  Fix      : Set usesCleartextTraffic=false and use Network Security Config
+
+  [MEDIUM  ] CVSS 6.0 | DRP-M02 — 3 Exported Activities
+  Category : exported_components  |  CWE: N/A
+  Issue    : Multiple activities exported — expanded attack surface
+  Evidence : MainActivity, AdminActivity, DeepLinkActivity
+  Fix      : Restrict exported activities to those requiring cross-app access
+
+  [MEDIUM  ] CVSS 5.5 | DRP-005 — Insecure Data Storage — SharedPreferences World-Readable
+  Category : data_storage  |  CWE: CWE-312
+  Issue    : Sensitive data stored in MODE_WORLD_READABLE SharedPreferences
+  Evidence : getSharedPreferences("user_data", MODE_WORLD_READABLE)
+  Fix      : Use MODE_PRIVATE for SharedPreferences
+
+  [MEDIUM  ] CVSS 5.5 | DRP-M01 — android:allowBackup=true — Data Extraction Risk
+  Category : data_storage  |  CWE: N/A
+  Issue    : App data extractable via adb backup without root access
+  Evidence : android:allowBackup="true"
+  Fix      : Set android:allowBackup=false or implement BackupAgent with encryption
+
+  [MEDIUM  ] CVSS 5.0 | DRP-P01 — Over-Privileged Permission Set
+  Category : permissions  |  CWE: N/A
+  Issue    : App requests 5 dangerous permissions — least privilege violation
+  Evidence : android.permission.READ_CONTACTS, android.permission.READ_SMS, android.permissio
+  Fix      : Remove permissions not strictly required by core functionality
+
+IMMEDIATE FIXES
+----------------------------------------
+  → Remove addJavascriptInterface
+  → Use Android Keystore
+  → Restrict exported components
+
+RESEARCH OPPORTUNITIES
+----------------------------------------
+  → Binder IPC fuzzing via ContentProvider
+  → Native lib memory corruption
+
+======================================================================
